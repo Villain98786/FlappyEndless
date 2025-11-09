@@ -61,6 +61,9 @@ export default function FlappyBird() {
     gap: 200,
     nextEnemySpawn: 180,
     enemyIdCounter: 0,
+    backgroundScroll: 0,
+    cloudsScroll: 0,
+    groundScroll: 0,
   });
 
   const imagesRef = useRef({
@@ -151,6 +154,9 @@ export default function FlappyBird() {
       gap: 200,
       nextEnemySpawn: 180,
       enemyIdCounter: 0,
+      backgroundScroll: 0,
+      cloudsScroll: 0,
+      groundScroll: 0,
     };
     setScore(0);
   };
@@ -286,6 +292,21 @@ export default function FlappyBird() {
       game.pipeSpeed = 3 + (game.difficulty - 1) * 1.5;
       game.gap = Math.max(120, 200 - (game.difficulty - 1) * 15);
 
+      game.backgroundScroll -= 0.5;
+      while (game.backgroundScroll <= -canvas.width) {
+        game.backgroundScroll += canvas.width;
+      }
+      
+      game.cloudsScroll -= 1;
+      while (game.cloudsScroll <= -canvas.width) {
+        game.cloudsScroll += canvas.width;
+      }
+      
+      game.groundScroll -= game.pipeSpeed;
+      while (game.groundScroll <= -50) {
+        game.groundScroll += 50;
+      }
+
       game.pipes.forEach((pipe, index) => {
         pipe.x -= game.pipeSpeed;
 
@@ -377,10 +398,22 @@ export default function FlappyBird() {
       }
 
       if (imagesRef.current.background) {
-        ctx.drawImage(imagesRef.current.background, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(imagesRef.current.background, game.backgroundScroll, 0, canvas.width, canvas.height);
+        ctx.drawImage(imagesRef.current.background, game.backgroundScroll + canvas.width, 0, canvas.width, canvas.height);
       } else {
         ctx.fillStyle = '#87CEEB';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      for (let i = 0; i < 3; i++) {
+        const cloudX = (game.cloudsScroll + i * 400) % (canvas.width + 400);
+        const cloudY = 50 + i * 60;
+        ctx.beginPath();
+        ctx.arc(cloudX, cloudY, 30, 0, Math.PI * 2);
+        ctx.arc(cloudX + 25, cloudY - 10, 35, 0, Math.PI * 2);
+        ctx.arc(cloudX + 50, cloudY, 30, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       ctx.fillStyle = '#228B22';
@@ -417,6 +450,15 @@ export default function FlappyBird() {
           game.player.height
         );
         ctx.restore();
+      }
+
+      ctx.fillStyle = '#8B4513';
+      for (let i = 0; i < Math.ceil(canvas.width / 50) + 1; i++) {
+        const groundX = game.groundScroll + i * 50;
+        ctx.fillRect(groundX, canvas.height - 30, 50, 30);
+        ctx.fillStyle = '#654321';
+        ctx.fillRect(groundX + 1, canvas.height - 29, 48, 2);
+        ctx.fillStyle = '#8B4513';
       }
 
       ctx.fillStyle = 'white';
