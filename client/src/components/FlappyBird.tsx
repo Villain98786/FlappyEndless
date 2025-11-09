@@ -66,6 +66,7 @@ export default function FlappyBird() {
   const imagesRef = useRef({
     player: null as HTMLImageElement | null,
     enemies: [] as HTMLImageElement[],
+    background: null as HTMLImageElement | null,
     loaded: false,
   });
 
@@ -79,6 +80,9 @@ export default function FlappyBird() {
     const playerImg = new Image();
     playerImg.src = '/images/player.png';
     
+    const backgroundImg = new Image();
+    backgroundImg.src = '/images/background.jpg';
+    
     const enemyImages = [1, 2, 3, 4, 5].map(i => {
       const img = new Image();
       img.src = `/images/enemy${i}.png`;
@@ -87,9 +91,11 @@ export default function FlappyBird() {
 
     Promise.all([
       new Promise(resolve => playerImg.onload = resolve),
+      new Promise(resolve => backgroundImg.onload = resolve),
       ...enemyImages.map(img => new Promise(resolve => img.onload = resolve))
     ]).then(() => {
       imagesRef.current.player = playerImg;
+      imagesRef.current.background = backgroundImg;
       imagesRef.current.enemies = enemyImages;
       imagesRef.current.loaded = true;
     });
@@ -375,8 +381,12 @@ export default function FlappyBird() {
         }
       });
 
-      ctx.fillStyle = '#87CEEB';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (imagesRef.current.background) {
+        ctx.drawImage(imagesRef.current.background, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = '#87CEEB';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
 
       ctx.fillStyle = '#228B22';
       game.pipes.forEach(pipe => {
