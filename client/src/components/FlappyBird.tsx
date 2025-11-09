@@ -483,7 +483,7 @@ export default function FlappyBird() {
     }}>
       <canvas
         ref={canvasRef}
-        width={800}
+        width={1000}
         height={600}
         style={{
           border: '4px solid #fff',
@@ -505,7 +505,7 @@ export default function FlappyBird() {
           borderRadius: '20px',
           border: '3px solid #ffd700',
         }}>
-          <h1 style={{ fontSize: '48px', marginBottom: '20px', color: '#ffd700' }}>Flappy Bird</h1>
+          <h1 style={{ fontSize: '48px', marginBottom: '20px', color: '#ffd700' }}>Flying Chintu</h1>
           <p style={{ fontSize: '24px', marginBottom: '30px' }}>Click or Press Space to Start</p>
           <p style={{ fontSize: '18px', color: '#aaa' }}>High Score: {highScore}</p>
           <button
@@ -579,6 +579,7 @@ export default function FlappyBird() {
           >
             Back to Menu
           </button>
+          <p style={{ fontSize: '16px', marginTop: '30px', color: '#888' }}>Made by Sam Khan</p>
         </div>
       )}
     </div>
