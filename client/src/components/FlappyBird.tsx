@@ -320,19 +320,13 @@ export default function FlappyBird() {
         game.nextEnemySpawn = game.frameCount + 300;
       }
 
-      game.enemies.forEach((enemy, index) => {
+      game.enemies.forEach((enemy) => {
         if (!enemy.active) return;
 
         const lifetime = game.frameCount - enemy.spawnTime;
 
         if (lifetime > 300) {
           enemy.active = false;
-          game.enemies.splice(index, 1);
-          
-          if (game.enemies.filter(e => e.active).length === 0 && audioRef.current.enemy) {
-            audioRef.current.enemy.pause();
-            audioRef.current.enemy.currentTime = 0;
-          }
           return;
         }
 
@@ -350,12 +344,6 @@ export default function FlappyBird() {
           enemy.x -= 6;
           if (enemy.x < -enemy.width) {
             enemy.active = false;
-            game.enemies.splice(index, 1);
-            
-            if (game.enemies.filter(e => e.active).length === 0 && audioRef.current.enemy) {
-              audioRef.current.enemy.pause();
-              audioRef.current.enemy.currentTime = 0;
-            }
             return;
           }
         }
@@ -380,6 +368,13 @@ export default function FlappyBird() {
           return;
         }
       });
+
+      game.enemies = game.enemies.filter(e => e.active);
+      
+      if (game.enemies.length === 0 && audioRef.current.enemy) {
+        audioRef.current.enemy.pause();
+        audioRef.current.enemy.currentTime = 0;
+      }
 
       if (imagesRef.current.background) {
         ctx.drawImage(imagesRef.current.background, 0, 0, canvas.width, canvas.height);
@@ -447,7 +442,10 @@ export default function FlappyBird() {
   }, [gameState]);
 
   useEffect(() => {
-    const handleClick = () => {
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'BUTTON') return;
+      
       if (gameState === 'menu') {
         startGame();
       } else if (gameState === 'playing') {
@@ -458,7 +456,11 @@ export default function FlappyBird() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') {
         e.preventDefault();
-        handleClick();
+        if (gameState === 'menu') {
+          startGame();
+        } else if (gameState === 'playing') {
+          jump();
+        }
       }
     };
 
